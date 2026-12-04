@@ -12,7 +12,7 @@ dependencies:
   cupertino_icons: ^1.0.6
   image_picker: ^1.0.7
   url_launcher: ^6.2.5
-  speech_to_text: ^6.6.0
+  speech_to_text: ^7.0.0
   translator: ^1.0.0
 
 dev_dependencies:
