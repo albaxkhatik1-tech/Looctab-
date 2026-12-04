@@ -15,6 +15,15 @@ jobs:
           channel: 'stable'
       - name: Initialize Flutter Project Files
         run: flutter create . --project-name looctab --org com.looctab.app
+      - name: Add Android Permissions
+        run: |
+          sed -i '/<application/i \
+          <uses-permission android:name="android.permission.INTERNET"/>\
+          <uses-permission android:name="android.permission.CAMERA"/>\
+          <uses-permission android:name="android.permission.RECORD_AUDIO"/>\
+          <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>\
+          <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>\
+          <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>' android/app/src/main/AndroidManifest.xml
       - name: Get dependencies
         run: flutter pub get
       - name: Build Android APK
@@ -24,27 +33,3 @@ jobs:
         with:
           name: Looctab-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-
-  build-ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
-      - name: Initialize Flutter Project Files
-        run: flutter create . --project-name looctab --org com.looctab.app
-      - name: Get dependencies
-        run: flutter pub get
-      - name: Build Unsigned iOS App
-        run: flutter build ios --release --no-codesign
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/
-          zip -r Looctab-iOS.ipa Payload
-      - name: Upload iOS IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Looctab-iOS-IPA
-          path: Looctab-iOS.ipa
