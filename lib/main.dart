@@ -18,6 +18,7 @@ class LooctabApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const LoginScreen(),
+      builder: (context, child) => Padding(padding: const EdgeInsets.only(bottom: 42), child: child),
     );
   }
 }
