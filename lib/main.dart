@@ -12,7 +12,11 @@ class LooctabApp extends StatelessWidget {
     return MaterialApp(
       title: 'Looctab',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(scaffoldBackgroundColor: kBg, colorScheme: ColorScheme.fromSeed(seedColor: kRed, primary: kRed), useMaterial3: true),
+      theme: ThemeData(
+        scaffoldBackgroundColor: kBg,
+        colorScheme: ColorScheme.fromSeed(seedColor: kBubbleMe, primary: kRed),
+        useMaterial3: true,
+      ),
       home: const LoginScreen(),
     );
   }
@@ -42,7 +46,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final savedEmail = prefs.getString('user_email');
     final savedLang = prefs.getString('user_lang');
     if (savedName != null && savedEmail != null && mounted) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomeTabs(userName: savedName, userEmail: savedEmail, myLang: savedLang ?? _lang)));
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomeTabs(userName: savedName, userEmail: savedEmail, myLang: savedLang ?? _lang),
+        ),
+      );
     }
   }
 
@@ -52,37 +61,78 @@ class _LoginScreenState extends State<LoginScreen> {
     await prefs.setString('user_email', email);
     await prefs.setString('user_lang', _lang);
     if (!mounted) return;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomeTabs(userName: name, userEmail: email, myLang: _lang)));
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => HomeTabs(userName: name, userEmail: email, myLang: _lang)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: kBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFF7B2CBF), Color(0xFF3A86FF)]),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Icon(Icons.auto_awesome, color: Colors.white, size: 36),
+              ),
               const SizedBox(height: 16),
-              Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.auto_awesome, color: Colors.white, size: 28)),
-              const SizedBox(height: 14),
-              const Text('Looctab Login', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: kDark)),
-              const Text('Instagram & WhatsApp jaisa Global AI Social App', style: TextStyle(color: kMuted)),
-              const SizedBox(height: 20),
-              TextField(controller: _name, decoration: const InputDecoration(hintText: 'Full Name (e.g. Albax)', filled: true, fillColor: kCard)),
-              const SizedBox(height: 10),
-              TextField(controller: _email, decoration: const InputDecoration(hintText: 'Gmail / Email ID', filled: true, fillColor: kCard)),
-              const SizedBox(height: 10),
-              TextField(controller: _pass, obscureText: true, decoration: const InputDecoration(hintText: 'Password', filled: true, fillColor: kCard)),
-              const SizedBox(height: 10),
+              const Text('Looctab', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: kDark)),
+              const Text('Global Social & Live Translation Messenger', style: TextStyle(color: kMuted, fontSize: 13)),
+              const SizedBox(height: 28),
+              TextField(
+                controller: _name,
+                decoration: InputDecoration(
+                  hintText: 'Username ya Full Name',
+                  filled: true,
+                  fillColor: kCard,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _email,
+                decoration: InputDecoration(
+                  hintText: 'Email ID (e.g. name@gmail.com)',
+                  filled: true,
+                  fillColor: kCard,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _pass,
+                obscureText: true,
+                decoration: InputDecoration(
+                  hintText: 'Password',
+                  filled: true,
+                  fillColor: kCard,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: _lang,
-                decoration: const InputDecoration(labelText: 'Meri Bhasha', filled: true, fillColor: kCard),
+                decoration: InputDecoration(
+                  labelText: 'Meri Bhasha (105+ Languages)',
+                  filled: true,
+                  fillColor: kCard,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
                 items: kLangs.keys.map((l) => DropdownMenuItem(value: l, child: Text(l))).toList(),
                 onChanged: (v) => setState(() => _lang = v!),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -91,22 +141,34 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (_name.text.trim().isEmpty || _email.text.trim().isEmpty) return;
                     _login(_name.text.trim(), _email.text.trim());
                   },
-                  style: ElevatedButton.styleFrom(backgroundColor: kRed, foregroundColor: Colors.white),
-                  child: const Text('Email se Login Karein', style: TextStyle(fontWeight: FontWeight.bold)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kRed,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: const Text('Log In', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
+              const Text('OR', style: TextStyle(color: kMuted, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 48,
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    final n = _name.text.trim().isEmpty ? 'Looctab User' : _name.text.trim();
-                    final e = _email.text.trim().isEmpty ? 'user@gmail.com' : _email.text.trim();
-                    _login(n, e);
-                  },
-                  icon: const Icon(Icons.g_mobiledata, size: 30, color: kRed),
-                  label: const Text('Continue with Google Account', style: TextStyle(color: kDark, fontWeight: FontWeight.bold)),
+                  onPressed: () => _login(_name.text.trim().isEmpty ? 'Looctab User' : _name.text.trim(), 'user@gmail.com'),
+                  icon: const Icon(Icons.g_mobiledata, size: 28, color: Colors.red),
+                  label: const Text('Continue with Google', style: TextStyle(color: kDark, fontWeight: FontWeight.bold)),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: () => _login(_name.text.trim().isEmpty ? 'LinkedIn Member' : _name.text.trim(), 'member@linkedin.com'),
+                  icon: const Icon(Icons.business_center, size: 20, color: Colors.blue),
+                  label: const Text('Continue with LinkedIn', style: TextStyle(color: kDark, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
