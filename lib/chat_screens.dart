@@ -1,11 +1,13 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:translator/translator.dart';
 import 'languages.dart';
 
 class ChatRoom extends StatefulWidget {
-  final String friendName, friendLang;
-  const ChatRoom({super.key, required this.friendName, required this.friendLang});
+  final String friendName, friendId, friendLang;
+  const ChatRoom({super.key, required this.friendName, required this.friendId, required this.friendLang});
   @override
   State<ChatRoom> createState() => _ChatRoomState();
 }
@@ -13,9 +15,13 @@ class ChatRoom extends StatefulWidget {
 class _ChatRoomState extends State<ChatRoom> {
   final _ctrl = TextEditingController();
   final _trans = GoogleTranslator();
+  final _picker = ImagePicker();
+  final _speech = stt.SpeechToText();
   late String _targetLang;
+  bool _autoTrans = true, _listening = false;
+
   final List<Map<String, dynamic>> _msgs = [
-    {'me': false, 'orig': 'Hello! Welcome to Looctab.', 'trans': 'नमस्ते! Looctab में आपका स्वागत है।', 'lang': 'Hindi'}
+    {'me': false, 'orig': 'Hey! Welcome to Looctab chat.', 'trans': 'नमस्ते! Looctab चैट में स्वागत है।', 'liked': false, 'img': null, 'vid': null}
   ];
 
   @override
@@ -24,44 +30,91 @@ class _ChatRoomState extends State<ChatRoom> {
     _targetLang = widget.friendLang;
   }
 
-  Future<void> _send() async {
+  Future<void> _sendText() async {
     final t = _ctrl.text.trim();
     if (t.isEmpty) return;
     _ctrl.clear();
-    setState(() => _msgs.add({'me': true, 'orig': t, 'trans': 'Translating...', 'lang': _targetLang.split(' ').first}));
+    setState(() => _msgs.add({'me': true, 'orig': t, 'trans': _autoTrans ? 'Translating...' : '', 'liked': false, 'img': null, 'vid': null}));
     final idx = _msgs.length - 1;
-    try {
-      final res = await _trans.translate(t, to: kLangs[_targetLang] ?? 'en');
-      setState(() => _msgs[idx]['trans'] = res.text);
-    } catch (_) {
-      setState(() => _msgs[idx]['trans'] = 'Check internet');
+    if (_autoTrans) {
+      try {
+        final res = await _trans.translate(t, to: kLangs[_targetLang] ?? 'en');
+        setState(() => _msgs[idx]['trans'] = res.text);
+      } catch (_) {
+        setState(() => _msgs[idx]['trans'] = 'Check internet');
+      }
+    }
+  }
+
+  Future<void> _sendMedia(bool isVideo, ImageSource src) async {
+    final file = isVideo ? await _picker.pickVideo(source: src) : await _picker.pickImage(source: src);
+    if (file != null) {
+      setState(() => _msgs.add({'me': true, 'orig': isVideo ? 'Video sent' : 'Photo sent', 'trans': '', 'liked': false, 'img': isVideo ? null : file.path, 'vid': isVideo ? file.name : null}));
+    }
+  }
+
+  void _mic() async {
+    if (!_listening && await _speech.initialize()) {
+      setState(() => _listening = true);
+      _speech.listen(onResult: (v) {
+        _ctrl.text = v.recognizedWords;
+        if (v.finalResult) {
+          setState(() => _listening = false);
+          _sendText();
+        }
+      });
+    } else {
+      setState(() => _listening = false);
+      _speech.stop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: kBg,
       appBar: AppBar(
         backgroundColor: kBg,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.friendName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            Text('${_targetLang.split(' ').first} · Live translation chat', style: const TextStyle(fontSize: 12, color: kMuted)),
-          ],
-        ),
+        elevation: 0.5,
+        titleSpacing: 0,
+        title: Row(children: [
+          CircleAvatar(radius: 18, backgroundColor: kBubbleMe, child: Text(widget.friendName[0].toUpperCase(), style: const TextStyle(color: Colors.white))),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.friendName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: kDark)),
+              Text(widget.friendId, style: const TextStyle(fontSize: 11, color: kMuted)),
+            ]),
+          ),
+        ]),
+        actions: [
+          IconButton(icon: const Icon(Icons.call_outlined, color: kDark), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.videocam_outlined, color: kDark), onPressed: () {}),
+          GestureDetector(
+            onTap: () => setState(() => _autoTrans = !_autoTrans),
+            child: Container(
+              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(color: _autoTrans ? kRed : kCard, borderRadius: BorderRadius.circular(16)),
+              child: Row(children: [
+                Icon(Icons.translate, size: 14, color: _autoTrans ? Colors.white : kDark),
+                const SizedBox(width: 4),
+                Text(_autoTrans ? 'Auto ON' : 'OFF', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _autoTrans ? Colors.white : kDark)),
+              ]),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            color: kCard,
             child: DropdownButton<String>(
               value: _targetLang,
               isExpanded: true,
               underline: const SizedBox(),
-              items: kLangs.keys.map((l) => DropdownMenuItem(value: l, child: Text('Translate to: $l'))).toList(),
+              items: kLangs.keys.map((l) => DropdownMenuItem(value: l, child: Text('Language: $l', style: const TextStyle(fontSize: 13)))).toList(),
               onChanged: (v) => setState(() => _targetLang = v!),
             ),
           ),
@@ -71,133 +124,53 @@ class _ChatRoomState extends State<ChatRoom> {
               itemCount: _msgs.length,
               itemBuilder: (_, i) {
                 final m = _msgs[i];
-                return Align(
-                  alignment: m['me'] ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(14),
-                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                    decoration: BoxDecoration(color: m['me'] ? kBubbleMe : kCard, borderRadius: BorderRadius.circular(16)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(m['orig'], style: const TextStyle(fontSize: 15)),
-                        const Divider(height: 14),
-                        Text(m['trans'], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text(m['lang'], style: const TextStyle(fontSize: 11, color: kMuted)),
-                      ],
-                    ),
+                final bool me = m['me'];
+                return GestureDetector(
+                  onDoubleTap: () => setState(() => _msgs[i]['liked'] = !m['liked']),
+                  child: Column(
+                    crossAxisAlignment: me ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.all(12),
+                        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+                        decoration: BoxDecoration(
+                          gradient: me ? const LinearGradient(colors: [Color(0xFF7B2CBF), Color(0xFF3A86FF)]) : null,
+                          color: me ? null : kCard,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          if (m['img'] != null) ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(m['img']), height: 160, fit: BoxFit.cover)),
+                          if (m['vid'] != null) Row(children: [const Icon(Icons.videocam, color: Colors.white), const SizedBox(width: 6), Expanded(child: Text(m['vid'], style: const TextStyle(color: Colors.white)))]),
+                          if (m['img'] == null && m['vid'] == null) Text(m['orig'], style: TextStyle(color: me ? Colors.white : kDark, fontSize: 15)),
+                          if (m['trans'] != null && m['trans'].toString().isNotEmpty) ...[
+                            Divider(height: 12, color: me ? Colors.white38 : Colors.black12),
+                            Text(m['trans'], style: TextStyle(color: me ? Colors.white : kBubbleMe, fontWeight: FontWeight.bold, fontSize: 14)),
+                          ],
+                        ]),
+                      ),
+                      if (m['liked']) const Padding(padding: EdgeInsets.only(bottom: 6), child: Text('❤️', style: TextStyle(fontSize: 14))),
+                    ],
                   ),
                 );
               },
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _ctrl,
-                    decoration: InputDecoration(hintText: 'Write a message to translate...', filled: true, fillColor: kCard, border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide.none)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                CircleAvatar(radius: 24, backgroundColor: kRed, child: IconButton(icon: const Icon(Icons.send, color: Colors.white), onPressed: _send)),
-              ],
-            ),
+          Container(
+            margin: const EdgeInsets.all(10),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(28)),
+            child: Row(children: [
+              CircleAvatar(radius: 18, backgroundColor: kRed, child: IconButton(icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18), onPressed: () => _sendMedia(false, ImageSource.camera))),
+              const SizedBox(width: 8),
+              Expanded(child: TextField(controller: _ctrl, decoration: InputDecoration(hintText: _listening ? 'Listening...' : 'Message...', border: InputBorder.none))),
+              IconButton(icon: Icon(_listening ? Icons.mic : Icons.mic_none, color: _listening ? Colors.red : kDark), onPressed: _mic),
+              IconButton(icon: const Icon(Icons.photo_outlined, color: kDark), onPressed: () => _sendMedia(false, ImageSource.gallery)),
+              IconButton(icon: const Icon(Icons.videocam_outlined, color: kDark), onPressed: () => _sendMedia(true, ImageSource.gallery)),
+              IconButton(icon: const Icon(Icons.send, color: kRed), onPressed: _sendText),
+            ]),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class DirectTranslateTab extends StatefulWidget {
-  final String fromLang;
-  const DirectTranslateTab({super.key, required this.fromLang});
-  @override
-  State<DirectTranslateTab> createState() => _DirectTranslateTabState();
-}
-
-class _DirectTranslateTabState extends State<DirectTranslateTab> {
-  final _ctrl = TextEditingController();
-  final _trans = GoogleTranslator();
-  String _to = 'English (US/Canada)';
-  String _out = '';
-  final List<Map<String, String>> _history = [];
-
-  Future<void> _run() async {
-    if (_ctrl.text.trim().isEmpty) return;
-    final res = await _trans.translate(_ctrl.text.trim(), to: kLangs[_to] ?? 'en');
-    setState(() {
-      _out = res.text;
-      _history.insert(0, {'orig': _ctrl.text.trim(), 'trans': res.text, 'to': _to});
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(backgroundColor: kBg, title: const Text('Translate', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22))),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(14)),
-              child: DropdownButton<String>(
-                value: _to,
-                isExpanded: true,
-                underline: const SizedBox(),
-                items: kLangs.keys.map((l) => DropdownMenuItem(value: l, child: Text('Translate to: $l'))).toList(),
-                onChanged: (v) => setState(() => _to = v!),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: kCard, borderRadius: BorderRadius.circular(16)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(controller: _ctrl, maxLines: 3, decoration: const InputDecoration(hintText: 'Type a message to translate...', border: InputBorder.none)),
-                  const Divider(),
-                  Text(_out.isEmpty ? 'Translation will appear here...' : _out, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: _out.isEmpty ? kMuted : kRed)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: _run,
-                icon: const Icon(Icons.translate),
-                label: const Text('Translate', style: TextStyle(fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(backgroundColor: kRed, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text('Recent translations', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            ..._history.map((h) => Card(
-                  color: kCard,
-                  elevation: 0,
-                  child: ListTile(
-                    title: Text(h['orig']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(h['trans']!, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.copy, size: 18),
-                      onPressed: () => Clipboard.setData(ClipboardData(text: '${h['orig']}\n${h['trans']}')),
-                    ),
-                  ),
-                )),
-          ],
-        ),
       ),
     );
   }
