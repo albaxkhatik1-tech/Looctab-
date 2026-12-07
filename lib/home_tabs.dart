@@ -31,6 +31,8 @@ class _HomeTabsState extends State<HomeTabs> {
   }
 
   Future<void> _loadPhoto() async {
+    listenRealUsers((users) { if (mounted) setState(() => _friends = users); });
+    
     final p = await SharedPreferences.getInstance();
     setState(() => _photoPath = p.getString('user_photo'));
   }
