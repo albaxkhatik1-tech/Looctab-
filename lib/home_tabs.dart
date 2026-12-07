@@ -21,12 +21,7 @@ class _HomeTabsState extends State<HomeTabs> {
   String? _photoPath;
   String _search = '', _story = 'Ready for chat...';
 
-  final List<Map<String, String>> _friends = [
-    {'name': 'saiyedikrama7', 'id': '@saiyedikrama75', 'lang': 'Hindi (हिन्दी)', 'msg': 'Seen 2h ago', 'story': 'Noor Al-Qalb'},
-    {'name': 'Kenji Takahashi', 'id': '@kenji_jp', 'lang': 'Japanese (日本語)', 'msg': '了解！地図を送るね。', 'story': 'Tokyo'},
-    {'name': 'Lukas Weber', 'id': '@lukas_de', 'lang': 'German (Deutsch)', 'msg': 'Hallo! Wie geht es dir?', 'story': 'Berlin'},
-    {'name': 'Omar Al-Mansoor', 'id': '@omar_ae', 'lang': 'Arabic (العربية)', 'msg': 'مرحبا صديقي', 'story': 'Dubai'},
-  ];
+  List<Map<String, String>> _friends = [];
 
   @override
   void initState() {
