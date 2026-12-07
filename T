@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "350620838002",
+    "project_id": "looctab",
+    "storage_bucket": "looctab.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350620838002:android:5d6076427b37b54843baeb",
+        "android_client_info": {
+          "package_name": "com.looctab.app.loocta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWEJ4QqrzqZL8GXrJeQG6s7sJ5rdjfArY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:350620838002:android:63d0f77a567fd00b43baeb",
+        "android_client_info": {
+          "package_name": "com.looctab.app.looctab"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWEJ4QqrzqZL8GXrJeQG6s7sJ5rdjfArY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
