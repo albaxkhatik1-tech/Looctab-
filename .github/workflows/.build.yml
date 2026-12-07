@@ -14,7 +14,11 @@ jobs:
         with:
           channel: 'stable'
       - name: Initialize Flutter Project Files
-        run: flutter create . --project-name looctab --org com.looctab.app
+        run: |
+          flutter create . --project-name looctab --org com.looctab.app
+          cp google-services.json android/app/google-services.json
+          sed -i 's/id "com.android.application"/id "com.android.application"\n    id "com.google.gms.google-services" version "4.4.2"/' android/settings.gradle.kts || true
+          sed -i '/com.android.application/a id "com.google.gms.google-services"' android/app/build.gradle.kts || sed -i '/com.android.application/a apply plugin: "com.google.gms.google-services"' android/app/build.gradle || true
       - name: Add Android Permissions
         run: |
           sed -i '/<application/i \
