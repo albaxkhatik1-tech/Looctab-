@@ -4,7 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'languages.dart';
 import 'home_tabs.dart';
 
-void main() => runApp(const LooctabApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const LooctabApp());
+}
 
 class LooctabApp extends StatelessWidget {
   const LooctabApp({super.key});
