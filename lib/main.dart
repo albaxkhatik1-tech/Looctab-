@@ -62,7 +62,13 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _login(String name, String email) async {
+    Future<void> _login(String name, String email) async {
+    final pass = _pass.text.trim().isEmpty ? 'looctab123' : _pass.text.trim();
+    final err = await LooctabFirebase.loginOrRegister(email, pass, name);
+    if (err != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_name', name);
     await prefs.setString('user_email', email);
@@ -72,6 +78,8 @@ class _LoginScreenState extends State<LoginScreen> {
       context,
       MaterialPageRoute(builder: (_) => HomeTabs(userName: name, userEmail: email, myLang: _lang)),
     );
+  }
+
   }
 
   @override
