@@ -55,7 +55,8 @@ class _AiGamingTabState extends State<AiGamingTab> {
     setState(() => _thinking = true);
     const apiKey = String.fromEnvironment('GEMINI_API_KEY');
     try {
-      final url = Uri.parse('https://googleapis.com');
+            final url = Uri.parse('https://googleapis.com');
+      
       final res = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
