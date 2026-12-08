@@ -51,22 +51,25 @@ class _AiGamingTabState extends State<AiGamingTab> {
     });
   }
 
-  Future<void> _askOnlineAI(String prompt) async {
+    Future<void> _askOnlineAI(String prompt) async {
     setState(() => _thinking = true);
+    const apiKey = 'YAHAN_APNI_API_KEY_DALEIN';
     try {
-      final url = Uri.parse('https://pollinations.ai{Uri.encodeComponent(prompt)}');
-      final res = await http.get(url).timeout(const Duration(seconds: 12));
-      if (res.statusCode == 200 && res.body.trim().isNotEmpty) {
-        await _reply(utf8.decode(res.bodyBytes).trim());
+      final url = Uri.parse('https://googleapis.com');
+      final res = await http.post(url, headers: {'Content-Type': 'application/json'}, body: jsonEncode({'contents': [{'parts': [{'text': 'Tum Looctab AI ho, ek smart aur helpful assistant. User ke bhasha me jawab do: $prompt'}]}]})).timeout(const Duration(seconds: 15));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final reply = data['candidates'][0]['content']['parts'][0]['text'];
+        await _reply(reply.toString().trim());
       } else {
-        await _reply('Offline mode: Main Camera, Gallery, Alarm aur Timer chala sakta hoon.');
+        await _reply('Server busy hai, thodi der baad try karein.');
       }
     } catch (_) {
-      await _reply('Aap abhi Offline hain. Bina internet Camera, Gallery, Alarm aur Timer chala sakta hoon!');
+      await _reply('Internet connection check karein.');
     } finally {
       setState(() => _thinking = false);
     }
-  }
+    }
 
   Future<void> _handle(String raw) async {
     final text = raw.trim();
