@@ -51,12 +51,24 @@ class _AiGamingTabState extends State<AiGamingTab> {
     });
   }
 
-    Future<void> _askOnlineAI(String prompt) async {
+      Future<void> _askOnlineAI(String prompt) async {
     setState(() => _thinking = true);
-    const apiKey = 'YAHAN_APNI_API_KEY_DALEIN';
+    const apiKey = String.fromEnvironment('GEMINI_API_KEY');
     try {
       final url = Uri.parse('https://googleapis.com');
-      final res = await http.post(url, headers: {'Content-Type': 'application/json'}, body: jsonEncode({'contents': [{'parts': [{'text': 'Tum Looctab AI ho, ek smart aur helpful assistant. User ke bhasha me jawab do: $prompt'}]}]})).timeout(const Duration(seconds: 15));
+      final res = await http.post(
+        url,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'contents': [
+            {
+              'parts': [
+                {'text': 'Tum Looctab AI ho, ek smart aur helpful assistant. User ki bhasha me jawab do: $prompt'}
+              ]
+            }
+          ]
+        }),
+      ).timeout(const Duration(seconds: 15));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final reply = data['candidates'][0]['content']['parts'][0]['text'];
@@ -66,6 +78,11 @@ class _AiGamingTabState extends State<AiGamingTab> {
       }
     } catch (_) {
       await _reply('Internet connection check karein.');
+    } finally {
+      setState(() => _thinking = false);
+    }
+  }
+
     } finally {
       setState(() => _thinking = false);
     }
