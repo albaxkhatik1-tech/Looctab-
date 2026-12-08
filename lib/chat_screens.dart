@@ -37,6 +37,8 @@ class _ChatRoomState extends State<ChatRoom> {
     final t = _ctrl.text.trim();
     if (t.isEmpty) return;
     _ctrl.clear();
+    ChatLiveHelper.send(widget.friendId, t, _targetLang);
+  
     setState(() => _msgs.add({'me': true, 'orig': t, 'trans': _autoTrans ? 'Translating...' : '', 'liked': false, 'img': null, 'vid': null}));
     final idx = _msgs.length - 1;
     if (_autoTrans) {
