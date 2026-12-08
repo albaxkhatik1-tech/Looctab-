@@ -21,7 +21,7 @@ class _ChatRoomState extends State<ChatRoom> {
   late String _targetLang;
   bool _autoTrans = true, _listening = false;
 
-  final List<Map<String, dynamic>> _msgs = [
+  List<Map<String, dynamic>> _msgs = [
     {'me': false, 'orig': 'Hey! Welcome to Looctab chat.', 'trans': 'नमस्ते! Looctab चैट में स्वागत है।', 'liked': false, 'img': null, 'vid': null}
   ];
 
