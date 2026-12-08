@@ -29,6 +29,8 @@ class _ChatRoomState extends State<ChatRoom> {
   void initState() {
     super.initState();
     _targetLang = widget.friendLang;
+    ChatLiveHelper.listen(widget.friendId, _targetLang, _autoTrans, (list) { if (mounted) setState(() => _msgs = list); });
+  
   }
 
   Future<void> _sendText() async {
