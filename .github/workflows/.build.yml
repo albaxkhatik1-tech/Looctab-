@@ -32,7 +32,7 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
       - name: Build Android APK
-                run: flutter build apk --release --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+        run: flutter build apk --release --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
