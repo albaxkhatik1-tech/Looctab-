@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:translator/translator.dart';
 import 'languages.dart';
+import 'chat_live_helper.dart';
 
 class ChatRoom extends StatefulWidget {
   final String friendName, friendId, friendLang;
