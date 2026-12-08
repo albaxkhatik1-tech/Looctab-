@@ -132,6 +132,8 @@ class _ChatRoomState extends State<ChatRoom> {
                 final bool me = m['me'];
                 return GestureDetector(
                   onDoubleTap: () => setState(() => _msgs[i]['liked'] = !m['liked']),
+                  onLongPress: () => ChatLiveHelper.showDeleteMenu(context, widget.friendId, m, () => setState(() => _msgs.removeAt(i))),
+                
                   child: Column(
                     crossAxisAlignment: me ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                     children: [
