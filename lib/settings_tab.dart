@@ -50,8 +50,8 @@ class _SettingsTabState extends State<SettingsTab> {
             const Expanded(
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                 Column(children: [Text('0', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), Text('posts')]),
-                Column(children: [Text('128', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), Text('followers')]),
-                Column(children: [Text('94', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), Text('following')]),
+                Column(children: [Text('0', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), Text('followers')]),
+                Column(children: [Text('0', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)), Text('following')]),
               ]),
             ),
           ]),
