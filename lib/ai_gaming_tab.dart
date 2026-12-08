@@ -86,10 +86,6 @@ class _AiGamingTabState extends State<AiGamingTab> {
     }
   }
 
-    } finally {
-      setState(() => _thinking = false);
-    }
-    }
 
   Future<void> _handle(String raw) async {
     final text = raw.trim();
