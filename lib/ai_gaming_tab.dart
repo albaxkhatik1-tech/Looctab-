@@ -56,7 +56,7 @@ class _AiGamingTabState extends State<AiGamingTab> {
     const apiKey = String.fromEnvironment('GEMINI_API_KEY');
     try {
                   final base = 'https://generativelanguage.googleapis.com';
-      final url = Uri.parse('$base/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey');
+      final url = Uri.parse('$base/v1beta/models/gemini-3.5-flash-lite.generateContent?key=$apiKey');
       
       
       final res = await http.post(
