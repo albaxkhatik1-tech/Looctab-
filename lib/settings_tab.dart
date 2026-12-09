@@ -72,15 +72,7 @@ class _SettingsTabState extends State<SettingsTab> {
               SwitchListTile(secondary: const Icon(Icons.email_outlined, color: kBubbleMe), title: const Text('Email ID'), subtitle: Text(_email ? widget.userEmail : 'Not connected'), value: _email, onChanged: (v) => setState(() => _email = v)),
             ]),
           ),
-          const SizedBox(height: 16),
-          const Text('Primary Language (105+ Languages)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            value: widget.myLang,
-            decoration: InputDecoration(filled: true, fillColor: kCard, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
-            items: kLangs.keys.map((l) => DropdownMenuItem(value: l, child: Text(l))).toList(),
-            onChanged: (v) => widget.onLangChange(v!),
-          ),
+          
         ],
       ),
     );
