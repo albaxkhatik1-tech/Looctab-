@@ -162,19 +162,6 @@ class _AiGamingTabState extends State<AiGamingTab> {
                 TextButton(onPressed: () { _timer?.cancel(); setState(() => _sec = 0); }, child: const Text('STOP', style: TextStyle(color: Colors.amber))),
               ]),
             ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(8),
-            child: Row(children: [
-              ActionChip(label: const Text('Selfie'), onPressed: () => _handle('selfie camera')),
-              const SizedBox(width: 6),
-              ActionChip(label: const Text('Gallery'), onPressed: () => _handle('open gallery')),
-              const SizedBox(width: 6),
-              ActionChip(label: const Text('10s Timer'), onPressed: () => _handle('10 second timer')),
-              const SizedBox(width: 6),
-              ActionChip(label: const Text('Alarm'), onPressed: () => _handle('set alarm')),
-            ]),
-          ),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(12),
