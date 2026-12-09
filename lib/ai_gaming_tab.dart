@@ -77,7 +77,7 @@ class _AiGamingTabState extends State<AiGamingTab> {
         final reply = data['candidates'][0]['content']['parts'][0]['text'];
         await _reply(reply.toString().trim());
       } else {
-        await _reply('Server busy hai, thodi der baad try karein.');
+        await _reply('Error ${res.statusCode}: ${res.body}');
       }
     } catch (_) {
       await _reply('Internet connection check karein.');
