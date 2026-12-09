@@ -213,3 +213,88 @@ class _HomeTabsState extends State<HomeTabs> {
                           child: CircleAvatar(radius: 26, backgroundColor: kCard, backgroundImage: _photoPath != null ? FileImage(File(_photoPath!)) : null, child: _photoPath == null ? Text(widget.userName[0].toUpperCase(), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)) : null),
                         ),
                         Positioned(
+                                                    bottom: 0,
+                          right: 0,
+                          child: GestureDetector(
+                            onTap: _uploadStory,
+                            child: CircleAvatar(radius: 10, backgroundColor: hasMyStory ? Colors.green : kRed, child: Icon(hasMyStory ? Icons.circle : Icons.add, size: hasMyStory ? 8 : 14, color: Colors.white)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(width: 68, child: Text(hasMyStory ? 'Your Story' : 'Add Story', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: hasMyStory ? Colors.green : kMuted))),
+                ]),
+              ),
+              ..._friends.map((f) {
+                final fStories = _liveStories.where((s) => s['uid'] == f['uid']).toList();
+                final hasFStory = fStories.isNotEmpty;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: GestureDetector(
+                    onTap: () { if (hasFStory) _viewStory(fStories.first); },
+                    child: Column(children: [
+                      Container(
+                        padding: const EdgeInsets.all(2.5),
+                        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: hasFStory ? Colors.green : kBubbleMe, width: 2.5)),
+                        child: CircleAvatar(radius: 26, backgroundColor: kDark, child: Text(f['name']![0].toUpperCase(), style: const TextStyle(color: Colors.white))),
+                      ),
+                      const SizedBox(height: 4),
+                      SizedBox(width: 65, child: Text(f['name']!, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11))),
+                    ]),
+                  ),
+                );
+              }),
+            ]),
+          ),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6), child: Text('Messages', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+          ...list.map((f) {
+            final targetUid = f['uid'] ?? '';
+            final isFollowing = _followingUids.contains(targetUid);
+            return ListTile(
+              leading: CircleAvatar(radius: 23, backgroundColor: kBubbleMe, child: Text(f['name']![0].toUpperCase(), style: const TextStyle(color: Colors.white))),
+              title: Text(f['name']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('${f['id']} · ${f['msg']}', style: const TextStyle(color: kMuted, fontSize: 12)),
+              trailing: targetUid.isEmpty
+                  ? const Icon(Icons.camera_alt_outlined, color: kMuted)
+                  : SizedBox(
+                      height: 32,
+                      child: ElevatedButton(
+                        onPressed: () => LooctabFirebase.toggleFollow(targetUid, isFollowing),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: isFollowing ? kCard : kRed,
+                          foregroundColor: isFollowing ? kDark : Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        child: Text(isFollowing ? 'Following' : 'Follow', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatRoom(friendName: f['name']!, friendId: f['id']!, friendLang: f['lang']!))),
+            );
+          }),
+        ]),
+      ),
+      const AiGamingTab(),
+      SettingsTab(userName: widget.userName, userEmail: widget.userEmail, myLang: _myLang, photoPath: _photoPath, onPickPhoto: _pickPhoto, onLangChange: (v) => setState(() => _myLang = v)),
+    ];
+
+    return Scaffold(
+      body: pages[_idx],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _idx,
+        backgroundColor: kBg,
+        selectedItemColor: kDark,
+        unselectedItemColor: kMuted,
+        onTap: (i) => setState(() => _idx = i),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.auto_awesome_outlined), activeIcon: Icon(Icons.auto_awesome), label: 'Looctab AI'),
+          BottomNavigationBarItem(icon: Icon(Icons.person_outline), activeIcon: Icon(Icons.person), label: 'Settings'),
+        ],
+      ),
+    );
+  }
+}
