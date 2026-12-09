@@ -200,7 +200,8 @@ class _AiGamingTabState extends State<AiGamingTab> {
           if (_thinking) const Padding(padding: EdgeInsets.all(6), child: Text('AI soch raha hai...', style: TextStyle(color: Colors.amber))),
           Padding(
             padding: const EdgeInsets.all(10),
-            child: Row(children: [
+            child: Row(children: [IconButton(icon: const Icon(Icons.add_photo_alternate, color: Colors.white), onPressed: () => _handle('open gallery')),
+
               Expanded(
                 child: TextField(
                   controller: _ctrl,
