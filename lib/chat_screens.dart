@@ -209,3 +209,15 @@ class _ChatRoomState extends State<ChatRoom> {
             child: Row(children: [
               CircleAvatar(radius: 18, backgroundColor: kRed, child: IconButton(icon: const Icon(Icons.camera_alt, color: Colors.white, size: 18), onPressed: () => _sendMedia(false, ImageSource.camera))),
               const SizedBox(width: 8),
+                            Expanded(child: TextField(controller: _ctrl, decoration: InputDecoration(hintText: _listening ? 'Listening...' : 'Message...', border: InputBorder.none))),
+              IconButton(icon: Icon(_listening ? Icons.mic : Icons.mic_none, color: _listening ? Colors.red : kDark), onPressed: _mic),
+              IconButton(icon: const Icon(Icons.photo_outlined, color: kDark), onPressed: () => _sendMedia(false, ImageSource.gallery)),
+              IconButton(icon: const Icon(Icons.videocam_outlined, color: kDark), onPressed: () => _sendMedia(true, ImageSource.gallery)),
+              IconButton(icon: const Icon(Icons.send, color: kRed), onPressed: _sendText),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}
