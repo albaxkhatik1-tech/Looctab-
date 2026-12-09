@@ -98,9 +98,10 @@ class _AiGamingTabState extends State<AiGamingTab> {
       await _reply('Selfie camera khol raha hoon.');
       await _picker.pickImage(source: ImageSource.camera, preferredCameraDevice: CameraDevice.front);
     } else if (c.contains('gallery') || c.contains('photo') || c.contains('गैलरी')) {
-      await _reply('Photo gallery khol raha hoon.');
-      await _picker.pickImage(source: ImageSource.gallery);
-    } else if (c.contains('alarm') || c.contains('अलार्म')) {
+    } else if (c.contains('gallery') || c.contains('album') || c.contains('photo') || c.contains('गैलरी')) {
+      await _reply('Album app khol raha hoon.');
+      await launchUrl(Uri.parse('content://media/internal/images/media'), mode: LaunchMode.externalApplication);
+      
       await _reply('Alarm app khol raha hoon.');
       await launchUrl(Uri.parse('content://com.android.deskclock/alarm'));
     } else if (c.contains('timer') || c.contains('second') || c.contains('minute') || c.contains('टाइमर')) {
