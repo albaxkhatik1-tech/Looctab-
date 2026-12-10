@@ -178,6 +178,14 @@ class StoryVideoBox extends StatefulWidget {
   State<StoryVideoBox> createState() => _StoryVideoBoxState();
 }
 
+class StoryVideoBox extends StatefulWidget {
+  final List<int>? bytes;
+  final String? videoPath;
+  const StoryVideoBox({super.key, this.bytes, this.videoPath});
+  @override
+  State<StoryVideoBox> createState() => _StoryVideoBoxState();
+}
+
 class _StoryVideoBoxState extends State<StoryVideoBox> {
   VideoPlayerController? _vc;
 
@@ -188,9 +196,14 @@ class _StoryVideoBoxState extends State<StoryVideoBox> {
   }
 
   Future<void> _initVid() async {
-    final dir = await getTemporaryDirectory();
-    final f = File('${dir.path}/story_${DateTime.now().millisecondsSinceEpoch}.mp4');
-    await f.writeAsBytes(widget.bytes);
+    File f;
+    if (widget.videoPath != null && widget.videoPath!.isNotEmpty) {
+      f = File(widget.videoPath!);
+    } else {
+      final dir = await getTemporaryDirectory();
+      f = File('${dir.path}/story_${DateTime.now().millisecondsSinceEpoch}.mp4');
+      await f.writeAsBytes(widget.bytes ?? []);
+    }
     final c = VideoPlayerController.file(f);
     await c.initialize();
     c.setLooping(true);
