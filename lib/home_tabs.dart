@@ -305,7 +305,7 @@ class _HomeTabsState extends State<HomeTabs> {
       ),
       SocialFeedPage(username: widget.username),
       const AiGamingTab(),
-      SettingsTab(username: widget.username, userEmail: widget.userEmail, myLang: _myLang, photoPath: _photoPath, onPickPhoto: _pickPhoto, onLangChanged: (v) => setState(() => _myLang = v)),
+      SettingsTab(userName: widget.username, userEmail: widget.userEmail, myLang: _myLang, photoPath: _photoPath, onPickPhoto: _pickPhoto, onLangChanged: (v) => setState(() => _myLang = v)),
     ];
 
     return Scaffold(
