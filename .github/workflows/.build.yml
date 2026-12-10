@@ -33,9 +33,38 @@ jobs:
         run: flutter pub get
       - name: Build Android APK
         run: flutter build apk --release --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
-
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: Looctab-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Initialize iOS Project Files
+        run: |
+          flutter create . --project-name looctab --org com.looctab.app
+          if [ -f GoogleService-Info.plist ]; then cp GoogleService-Info.plist ios/Runner/GoogleService-Info.plist; fi
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Camera access for photos and stories" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Photo library access for profile, stories and posts" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Microphone access for voice chat" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string Speech recognition for voice messages" ios/Runner/Info.plist || true
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Build Unsigned iOS IPA
+        run: |
+          flutter build ios --release --no-codesign --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r Looctab-iOS-Unsigned.ipa Payload
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Looctab-iOS-IPA
+          path: build/ios/ipa/Looctab-iOS-Unsigned.ipa
+          
