@@ -28,7 +28,9 @@ jobs:
           <uses-permission android:name="android.permission.RECORD_AUDIO"/>\
           <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>\
           <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>\
-          <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>' android/app/src/main/AndroidManifest.xml
+          <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\
+          <uses-permission android:name="android.permission.READ_CONTACTS"/>\
+          <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>' android/app/src/main/AndroidManifest.xml
       - name: Get dependencies
         run: flutter pub get
       - name: Build Android APK
@@ -54,6 +56,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string Photo library access for profile, stories and posts" ios/Runner/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string Microphone access for voice chat" ios/Runner/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string Speech recognition for voice messages" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSContactsUsageDescription string Contacts access to call friends by name" ios/Runner/Info.plist || true
       - name: Get dependencies
         run: flutter pub get
       - name: Build Unsigned iOS IPA
@@ -61,7 +64,7 @@ jobs:
           flutter build ios --config-only --release --no-codesign --dart-define=GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
           cd ios
           pod install
-          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -derivedDataPath ../build/ios/derived CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -derivedDataPath ../build/ios/derived CODE_SIGN_IDENTITY="" CODE_SIGN_REQUIRED=NO CODE_SIGN_ALLOWED=NO
           cd ..
           mkdir -p build/ios/ipa/Payload
           cp -r build/ios/derived/Build/Products/Release-iphoneos/Runner.app build/ios/ipa/Payload/
